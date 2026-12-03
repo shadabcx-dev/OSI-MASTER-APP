@@ -40,6 +40,34 @@ jobs:
           mkdir -p project
           unzip -q OSI_Master_Android_Project.zip -d project
 
+          
+      - name: Fix Java and Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/app/build.gradle")
+          s = p.read_text()
+
+          s = s.replace(
+              "    compileSdk 35\n",
+              """    compileSdk 35
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """
+          )
+
+          p.write_text(s)
+          print("Java and Kotlin targets set to 17")
+          PY
+
       - name: Build debug APK
         working-directory: project
         run: gradle assembleDebug --no-daemon
